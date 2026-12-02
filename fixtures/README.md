@@ -1,0 +1,1 @@
+`sample_invoice.csv` is a labeled deterministic fixture used by the tests and evaluation script. Run `python3 scripts/generate_fixtures.py` to create a text PDF, OCR-friendly PNG/PPM image, and multi-sheet XLSX fixture without third-party Python packages. The demo also uploads an intentionally corrupt XLSX to show failed-job handling.

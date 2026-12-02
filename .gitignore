@@ -1,0 +1,17 @@
+data/
+*.db
+*.sqlite3
+backend/.pytest_cache/
+backend/__pycache__/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.mypy_cache/
+.ruff_cache/
+.DS_Store

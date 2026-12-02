@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: document_intelligence
+      POSTGRES_USER: dis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dis -d document_intelligence"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      PYTHONPATH: /app/backend
+      APP_ENV: production
+      APP_PROFILE: production
+      TASKS_MODE: celery
+      DATABASE_URL: postgresql+psycopg://dis:${POSTGRES_PASSWORD:-local-dev-only-change-me}@postgres:5432/document_intelligence
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /var/lib/document-intelligence/uploads
+    volumes:
+      - uploads_data:/var/lib/document-intelligence/uploads
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      PYTHONPATH: /app/backend
+      APP_ENV: production
+      APP_PROFILE: production
+      TASKS_MODE: celery
+      DATABASE_URL: postgresql+psycopg://dis:${POSTGRES_PASSWORD:-local-dev-only-change-me}@postgres:5432/document_intelligence
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_DIR: /var/lib/document-intelligence/uploads
+    volumes:
+      - uploads_data:/var/lib/document-intelligence/uploads
+    command: ["celery", "-A", "app.worker.celery_app.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads_data:

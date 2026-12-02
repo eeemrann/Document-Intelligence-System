@@ -1,0 +1,16 @@
+# Production API/worker runtime. Pins are deliberate; update through a reviewed dependency change.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.12.5
+pydantic-settings==2.7.1
+SQLAlchemy==2.0.37
+alembic==1.14.1
+psycopg[binary]==3.3.9
+redis==5.2.1
+celery==5.4.0
+python-multipart==0.0.20
+structlog==24.4.0
+tenacity==9.0.0
+PyJWT==2.10.1
+openai==1.59.9
+openpyxl==3.1.5

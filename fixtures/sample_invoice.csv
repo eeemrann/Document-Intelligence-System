@@ -1,0 +1,3 @@
+Invoice Number,Invoice Date,Supplier,Customer,Currency,Description,Quantity,Unit Price,Amount,Subtotal,Tax,Total
+INV-1001,2026-01-15,Acme Office Supplies,Northwind Labs,USD,Paper,2,25.00,50.00,150.00,30.00,180.00
+INV-1001,2026-01-15,Acme Office Supplies,Northwind Labs,USD,Ink,1,100.00,100.00,150.00,30.00,180.00

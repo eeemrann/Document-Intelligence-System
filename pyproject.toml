@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "document-intelligence-system"
+version = "1.0.0"
+description = "Production-oriented document intelligence API and worker"
+requires-python = ">=3.11,<3.15"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+exclude = ["alembic/versions", "app.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "backend/tests"]
+pythonpath = ["backend", "."]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+exclude = "(app.py|alembic/versions)"
